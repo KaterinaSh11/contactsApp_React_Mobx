@@ -505,6 +505,8 @@
     "minimatch": "^3.1.2",
     "minimist": "^1.2.8",
     "mkdirp": "^0.5.6",
+    "mobx": "^6.16.1",
+    "mobx-react-lite": "^4.1.1",
     "ms": "^2.1.2",
     "multicast-dns": "^7.2.5",
     "mz": "^2.7.0",
