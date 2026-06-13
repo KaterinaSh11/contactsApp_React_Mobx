@@ -1,48 +1,31 @@
-import React, { memo } from 'react';
-import { Col, Row, Spinner, Alert } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
+import React from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row, Spinner, Alert } from "react-bootstrap";
+import { useParams } from "react-router-dom";
 
-import { ContactCard } from 'src/components/ContactCard';
-import { Empty } from 'src/components/Empty';
-import { GroupContactsCard } from 'src/components/GroupContactsCard';
+import { ContactCard } from "src/components/ContactCard";
+import { Empty } from "src/components/Empty";
+import { GroupContactsCard } from "src/components/GroupContactsCard";
 
-import { useGetContactsQuery,useGetGroupsQuery } from 'src/store/api/contactsApi';
+import { useStores } from "src/store/useStores";
 
-export const GroupPage = memo(() => {
+export const GroupPage = observer(() => {
   const { groupId } = useParams<{ groupId: string }>();
 
-  const {
-    data: contacts = [],
-    isLoading: contactsLoading,
-    error: contactsError
-  } = useGetContactsQuery();
+  const { contactStore, groupStore } = useStores();
 
-  const {
-    data: groups = [],
-    isLoading: groupsLoading,
-    error: groupsError
-  } = useGetGroupsQuery();
-
-  if (contactsLoading || groupsLoading) {
+  if (contactStore.loading || groupStore.loading) {
     return <Spinner animation="border" />;
   }
 
-  if (contactsError || groupsError) {
-    return (
-      <Alert variant="danger">
-        Ошибка загрузки данных
-      </Alert>
-    );
+  if (contactStore.error || groupStore.error) {
+    return <Alert variant="danger">Ошибка загрузки данных</Alert>;
   }
 
-  const group = groups.find(
-    ({ id }) => id === groupId
-  );
+  const group = groupStore.groups.find(({ id }) => id === groupId);
 
   const groupContacts = group
-    ? contacts.filter(({ id }) =>
-        group.contactIds.includes(id)
-      )
+    ? contactStore.contacts.filter(({ id }) => group.contactIds.includes(id))
     : [];
 
   return (
@@ -52,9 +35,7 @@ export const GroupPage = memo(() => {
           <Col xxl={12}>
             <Row xxl={3}>
               <Col className="mx-auto">
-                <GroupContactsCard
-                  groupContacts={group}
-                />
+                <GroupContactsCard groupContacts={group} />
               </Col>
             </Row>
           </Col>
@@ -63,10 +44,7 @@ export const GroupPage = memo(() => {
             <Row xxl={4} className="g-4">
               {groupContacts.map((contact) => (
                 <Col key={contact.id}>
-                  <ContactCard
-                    contact={contact}
-                    withLink
-                  />
+                  <ContactCard contact={contact} withLink />
                 </Col>
               ))}
             </Row>
