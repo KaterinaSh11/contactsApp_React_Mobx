@@ -1,23 +1,16 @@
-import React, { memo, useState } from "react";
+import React, { useState } from "react";
 import { Col, Row, Alert, Spinner } from "react-bootstrap";
+import { observer } from "mobx-react-lite";
 
 import { ContactCard } from "src/components/ContactCard";
 import { FilterForm, FilterFormValues } from "src/components/FilterForm";
 
 import { ContactDto } from "src/types/dto/ContactDto";
 
-import { useGetContactsQuery, useGetGroupsQuery } from "src/store/api/contactsApi";
+import { useStores } from "src/store/useStores";
 
-export const ContactListPage = memo(() => {
-  const { 
-    data: contacts = [], 
-    isLoading, 
-    error 
-  } = useGetContactsQuery();
-
-  const { 
-    data: groups = [] 
-  } = useGetGroupsQuery();
+export const ContactListPage = observer(() => {
+  const { contactStore, groupStore } = useStores();
 
   const [filter, setFilter] = useState<Partial<FilterFormValues>>({});
 
@@ -25,7 +18,7 @@ export const ContactListPage = memo(() => {
     setFilter(fv);
   };
 
-  if (isLoading) {
+  if (contactStore.loading) {
     return (
       <div className="text-center">
         <Spinner animation="border" />
@@ -34,11 +27,11 @@ export const ContactListPage = memo(() => {
     );
   }
 
-  if (error) {
-    return <Alert variant="danger">Ошибка загрузки данных</Alert>;
+  if (contactStore.error) {
+    return <Alert variant="danger">{contactStore.error}</Alert>;
   }
 
-  let filteredContacts: ContactDto[] = contacts;
+  let filteredContacts: ContactDto[] = contactStore.contacts;
 
   if (filter.name) {
     const name = filter.name.toLowerCase();
@@ -49,7 +42,9 @@ export const ContactListPage = memo(() => {
   }
 
   if (filter.groupId) {
-    const group = groups.find((group) => group.id === filter.groupId);
+    const group = groupStore.groups.find(
+      (group) => group.id === filter.groupId,
+    );
 
     if (group) {
       filteredContacts = filteredContacts.filter((contact) =>
@@ -62,7 +57,7 @@ export const ContactListPage = memo(() => {
     <Row xxl={1}>
       <Col className="mb-3">
         <FilterForm
-          groupContactsList={groups}
+          groupContactsList={groupStore.groups}
           initialValues={{}}
           onSubmit={onSubmit}
         />

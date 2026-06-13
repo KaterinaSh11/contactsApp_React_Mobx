@@ -1,34 +1,26 @@
-import React, { FC, useMemo } from 'react';
-import { Col, Row, Spinner, Alert  } from 'react-bootstrap';
+import React, { FC } from 'react';
+import { observer } from 'mobx-react-lite';
 import { useParams } from 'react-router-dom';
+import { Col, Row, Spinner, Alert  } from 'react-bootstrap';
 
 import { ContactCard } from 'src/components/ContactCard';
 import { Empty } from 'src/components/Empty';
 
-import { useGetContactsQuery } from 'src/store/api/contactsApi';
+import { useStores } from 'src/store/useStores';
 
-
-export const ContactPage: FC = () => {
+export const ContactPage: FC = observer(() => {
   const { contactId } = useParams<{ contactId: string }>();
 
-  const {
-    data: contacts = [],
-    isLoading,
-    error
-  } = useGetContactsQuery();
+  const { contactStore } = useStores();
 
-  const contact = useMemo(
-    () => contacts.find(({ id }) => id === contactId),
-    [contacts, contactId]
-  );
+  const contact = contactStore.contacts.find(({ id }) => id === contactId);
 
-
-  if (isLoading) {
+  if (contactStore.loading) {
     return <Spinner animation="border" />;
   }
 
-  if (error) {
-    return <Alert variant="danger">Ошибка загрузки</Alert>;
+  if (contactStore.error) {
+    return <Alert variant="danger">{contactStore.error}</Alert>;
   }
 
   return (
@@ -38,4 +30,4 @@ export const ContactPage: FC = () => {
       </Col>
     </Row>
   );
-};
+});

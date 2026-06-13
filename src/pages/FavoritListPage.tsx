@@ -1,26 +1,15 @@
-import React, { memo } from 'react';
-import { useSelector } from 'react-redux';
+import React from 'react';
+import { observer } from 'mobx-react-lite';
 import { Col, Row, Spinner, Alert } from 'react-bootstrap';
 
 import { ContactCard } from 'src/components/ContactCard';
 
-import { RootState } from 'src/store';
+import { useStores } from 'src/store/useStores';
 
-import { useGetContactsQuery } from 'src/store/api/contactsApi';
+export const FavoritListPage = observer(() => {
+  const { contactStore, favoriteStore } = useStores();
 
-
-export const FavoritListPage = memo(() => {
-  const {
-    data: contacts = [],
-    isLoading,
-    error
-  } = useGetContactsQuery();
-
-  const favoriteIds = useSelector(
-    (state: RootState) => state.favorites.ids
-  );
-
-  if (isLoading) {
+  if (contactStore.loading) {
     return (
       <div className="text-center">
         <Spinner animation="border" />
@@ -29,16 +18,16 @@ export const FavoritListPage = memo(() => {
     );
   }
 
-  if (error) {
+  if (contactStore.error) {
     return (
       <Alert variant="danger">
-        Ошибка загрузки данных
+        {contactStore.error}
       </Alert>
     );
   }
 
-  const favoriteContacts = contacts.filter(({ id }) =>
-    favoriteIds.includes(id)
+  const favoriteContacts = contactStore.contacts.filter(({ id }) =>
+    favoriteStore.ids.includes(id)
   );
 
   return (

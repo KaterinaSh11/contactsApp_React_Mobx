@@ -2,18 +2,18 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.scss";
 import { MainApp } from "./apps/MainApp";
-import { Provider } from 'react-redux';
 import reportWebVitals from "./reportWebVitals";
-import { store } from './store'; 
+import { StoreContext } from "src/store/StoreContext";
+import { rootStore } from "src/store/stores";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement,
 );
 root.render(
   <React.StrictMode>
-    <Provider store={store}>
+    <StoreContext.Provider value={rootStore}>
       <MainApp />
-    </Provider>
+    </StoreContext.Provider>
   </React.StrictMode>,
 );
 
