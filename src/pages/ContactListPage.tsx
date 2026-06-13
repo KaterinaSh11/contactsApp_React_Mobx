@@ -12,11 +12,6 @@ import { useStores } from "src/store/useStores";
 export const ContactListPage = observer(() => {
   const { contactStore, groupStore } = useStores();
 
-  // useEffect(() => {
-  //   contactStore.loadContacts();
-  //   groupStore.loadGroups();
-  // }, [contactStore, groupStore]);
-
   const [filter, setFilter] = useState<Partial<FilterFormValues>>({});
 
   const onSubmit = (fv: Partial<FilterFormValues>) => {
