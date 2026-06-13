@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Col, Row, Alert, Spinner } from "react-bootstrap";
-import { observer } from 'mobx-react-lite';
+import { observer } from "mobx-react-lite";
 
 import { ContactCard } from "src/components/ContactCard";
 import { FilterForm, FilterFormValues } from "src/components/FilterForm";
@@ -9,20 +9,13 @@ import { ContactDto } from "src/types/dto/ContactDto";
 
 import { useStores } from "src/store/useStores";
 
-// import { useGetContactsQuery, useGetGroupsQuery } from "src/store/api/contactsApi";
-
 export const ContactListPage = observer(() => {
-  // const { 
-  //   data: contacts = [], 
-  //   isLoading, 
-  //   error 
-  // } = useGetContactsQuery();
-
-  // const { 
-  //   data: groups = [] 
-  // } = useGetGroupsQuery();
-
   const { contactStore, groupStore } = useStores();
+
+  // useEffect(() => {
+  //   contactStore.loadContacts();
+  //   groupStore.loadGroups();
+  // }, [contactStore, groupStore]);
 
   const [filter, setFilter] = useState<Partial<FilterFormValues>>({});
 
@@ -40,7 +33,7 @@ export const ContactListPage = observer(() => {
   }
 
   if (contactStore.error) {
-    return <Alert variant="danger">Ошибка загрузки данных</Alert>;
+    return <Alert variant="danger">{contactStore.error}</Alert>;
   }
 
   let filteredContacts: ContactDto[] = contactStore.contacts;
@@ -54,7 +47,9 @@ export const ContactListPage = observer(() => {
   }
 
   if (filter.groupId) {
-    const group = groupStore.groups.find((group) => group.id === filter.groupId);
+    const group = groupStore.groups.find(
+      (group) => group.id === filter.groupId,
+    );
 
     if (group) {
       filteredContacts = filteredContacts.filter((contact) =>
